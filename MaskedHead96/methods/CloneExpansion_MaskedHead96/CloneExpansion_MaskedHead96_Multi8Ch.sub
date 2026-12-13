@@ -1,0 +1,115 @@
+// {{{ 2 "SubmethodForwardDeclaration" ""
+private function Build96Sequence( sequence & io_targetSequence, variable i_labwareId, variable i_isNumericFormat ) void ;
+function OnAbort(  ) void ;
+// }} ""
+// {{{ 5 "OnAbort" "Begin"
+function OnAbort(  ) void {
+// }} ""
+// {{ 5 "OnAbort" "InitLocals"
+// }} ""
+// {{ 272 1 0 "67e3d95f97fc4486817fc11a906d812a" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (t_isFileOpen == 1)
+{
+// }} ""
+// {{ 273 1 0 "4d6be81a49c34c6f81594b5e5059a704" "{B31F3538-5D80-11d4-A5EB-0050DA737D89}"
+if( 0 != t_file1.Close() )
+{
+    MECC::RaiseRuntimeErrorEx(-1456602880, MECC::IDS::stepNameFileClose, MECC::IDS::errorStepFailed, "", "HxMetEdCompCmd");
+}
+t_file1.RemoveFields();
+// }} ""
+// {{ 274 1 0 "f39f2da31af04df5946d15fb2e2cbef8" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+t_isFileOpen = 0;
+// }} ""
+// {{ 275 1 0 "67e3d95f97fc4486817fc11a906d812a" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 276 1 0 "d83b880cab044eabbc123cb6588ef83c" "{F07B0071-8EFC-11d4-A3BA-002035848439}"
+
+// }} ""
+// {{{ 5 "OnAbort" "End"
+}
+// }} ""
+// {{{ 5 "Build96Sequence" "Begin"
+private function Build96Sequence( sequence & io_targetSequence, variable i_labwareId, variable i_isNumericFormat ) void {
+// }} ""
+private variable l_colIdx;
+private variable l_rowIdx;
+private variable l_colStr;
+private variable l_rowAscii;
+private variable l_rowChar;
+private variable l_posIdStr;
+private variable l_numPos;
+private variable l_colOffset;
+// {{ 5 "Build96Sequence" "InitLocals"
+// }} ""
+// {{{ 277 1 0 "6295fd59f76a4b13acbd248895c879cb" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqRemoveAll(io_targetSequence);
+// }} ""
+// {{ 278 1 0 "2455f6e77b0a43a384ebc061d5901ebf" "{B31F3532-5D80-11d4-A5EB-0050DA737D89}"
+{
+for(l_colIdx = 0; l_colIdx < 12;)
+{
+l_colIdx = l_colIdx + 1;
+// }} ""
+// {{{ 279 1 0 "a29a59872e854a94945d4a6eedb9fbb7" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+l_colStr = StrIStr(l_colIdx);
+// }} ""
+// {{ 280 1 0 "9c9749e81fb1427eb5ba003d73490802" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_colOffset = l_colIdx - 1;
+// }} ""
+// {{ 281 1 0 "34c197a0f6004552938012197045bf94" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_colOffset = l_colOffset * 8;
+// }} ""
+// {{ 282 1 0 "b8fd4b1e7f00462db33a80c33991526a" "{B31F3532-5D80-11d4-A5EB-0050DA737D89}"
+{
+for(l_rowIdx = 0; l_rowIdx < 8;)
+{
+l_rowIdx = l_rowIdx + 1;
+// }} ""
+// {{ 283 1 0 "05b042e561584f728c2049929834e393" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (i_isNumericFormat == 1)
+{
+// }} ""
+// {{ 284 1 0 "7a10b461a15440cd8c9a7018a926a552" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_numPos = l_colOffset + l_rowIdx;
+// }} ""
+// {{{ 285 1 0 "4bcaf033821c44af8b6bb802a61f80cc" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+l_posIdStr = StrIStr(l_numPos);
+// }} ""
+// {{ 286 1 0 "05b042e561584f728c2049929834e393" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+else
+{
+// }} ""
+// {{ 287 1 0 "f91018ad67e4420ca6b230477102d014" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_rowAscii = 64 + l_rowIdx;
+// }} ""
+// {{{ 288 1 0 "0b65b6d6f1bf4dbdbf80a6cac20829f2" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+l_rowChar = StrAsciiToStr(l_rowAscii);
+// }} ""
+// {{{ 289 1 0 "2d2410e6e35744f7b06777298b6e68c5" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+l_posIdStr = StrConcat4(l_rowChar, l_colStr, "", "");
+// }} ""
+// {{ 290 1 0 "05b042e561584f728c2049929834e393" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{{ 291 1 0 "ae31ecd0ede64942accb69046dae280f" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqAdd(io_targetSequence, i_labwareId, l_posIdStr);
+// }} ""
+// {{ 292 1 0 "b8fd4b1e7f00462db33a80c33991526a" "{B31F3532-5D80-11d4-A5EB-0050DA737D89}"
+}
+}
+// }} ""
+// {{ 293 1 0 "2455f6e77b0a43a384ebc061d5901ebf" "{B31F3532-5D80-11d4-A5EB-0050DA737D89}"
+}
+}
+// }} ""
+// {{{ 294 1 0 "01127ce50d614ebca3a39f04172a1eb4" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqResetSequenceIndexes(io_targetSequence);
+// }} ""
+// {{{ 5 "Build96Sequence" "End"
+}
+// }} ""
+/* {{ 2 "SubmethodInsertLine" "" */ // }} ""
+// $$author=VerisFlow$$valid=0$$time=2026-12-13 13:57$$checksum=f23e60ac$$length=088$$

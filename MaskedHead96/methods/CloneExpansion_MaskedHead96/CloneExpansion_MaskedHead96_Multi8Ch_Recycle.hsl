@@ -1,0 +1,1073 @@
+#include "DeckDemoTips.res"
+global device ML_STAR ("DeckDemoTips.lay", "ML_STAR", hslTrue);
+ namespace _Method { #include "HSLStrLib.hsl" } 
+ namespace _Method { #include "HSLSeqLib.hsl" } 
+ namespace _Method { #include "HSLMthLib.hsl" } 
+/* {{ 2 "LibraryInsertLine" "" */ // }} ""
+file t_file1;
+variable t_isFileOpen;
+/* {{ 2 "VariableInsertLine" "" */ // }} ""
+// {{ 2 "TemplateIncludeBlock" ""
+ namespace _Method { #include "HSLMETEDLib.hs_" } 
+ namespace _Method { #include "HSLMECCLib.hs_" } 
+ namespace _Method { #include "HSLPTLLib.hsl" } 
+// }} ""
+// {{{ 2 "LocalSubmethodInclude" ""
+ namespace _Method {  #include __filename__ ".sub"  } 
+// }} ""
+/* {{ 2 "ProcessInsertLine" "" */ // }} ""
+// {{{ 5 "main" "Begin"
+namespace _Method { method main(  ) void {
+// }} ""
+private variable btnClick;
+private variable l_worklistPath;
+private variable l_cnt1;
+private variable l_cnt2;
+private variable l_cnt3;
+private variable l_cnt4;
+private variable l_cnt5;
+private variable l_totalPresentPairs;
+private variable l_loopIdx;
+private variable l_pair;
+private variable l_currPairCount;
+private variable l_srcPlateNum;
+private variable l_dstPlateNum;
+private variable l_tipRackNum;
+private variable l_srcPlateId;
+private variable l_dstPlateId;
+private variable l_tipRackId;
+private variable l_head96Pattern;
+private variable l_keepCount;
+private variable l_useCount;
+private variable l_remCount;
+private variable l_patLen;
+private variable l_done;
+private variable l_remRemaining;
+private variable l_n;
+private variable l_chPat;
+private variable l_chIdx;
+private variable l_posInUseVols;
+private variable l_volVal;
+private variable l_posStr;
+private variable l_one;
+private variable l_useVols[];
+private variable l_cycleVols[];
+private sequence l_seqRemTip;
+private sequence l_seqUseTip;
+private sequence l_seqUseSrc;
+private sequence l_seqUseDst;
+private sequence l_seqTipMask;
+private sequence l_seqSrc96;
+private sequence l_seqDst96;
+private sequence l_seqRecycle;
+private variable l_recycleUsed;
+private variable l_totalRemove;
+private variable l_recycleNext;
+private dialog customDialog758547B601AE41B3A797F3A04C50EC39;
+
+private variable l_t_file1_PlatePair;
+
+private variable l_t_file1_Position;
+
+private variable l_t_file1_Well;
+
+private variable l_t_file1_Status;
+
+private variable l_t_file1_Volume_uL;
+// {{ 5 "main" "InitLocals"
+// }} ""
+// {{ 2 "AutoInitBlock" ""
+::RegisterAbortHandler( "OnAbort");
+// }} ""
+// {{ 1 1 0 "5c77afce4cc642128cb5255450cc359d" "ML_STAR:{1C0C0CB0-7C87-11D3-AD83-0004ACB1DCB2}"
+{
+	variable arrRetValues[];
+	arrRetValues = ML_STAR._1C0C0CB0_7C87_11D3_AD83_0004ACB1DCB2("5c77afce4cc642128cb5255450cc359d"); // Initialize
+}
+// }} ""
+// {{ 2 1 0 "bc3c478783524192b138008f0614b986" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+t_isFileOpen = 0;
+// }} ""
+// {{ 3 1 0 "db60cb2d09184ccf83c7b79e0918bf3b" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_worklistPath = "C:\Users\Public\VerisDeck\CloneExpansionMask_Multi_NoDiscard.csv";
+// }} ""
+// {{ 4 1 0 "073ad7ae6cf94530aa3fb4ed64ab2b6c" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+btnClick = 0;
+// }} ""
+// {{ 5 1 0 "024aeb0adb2545f8bb23c93cc12b92cc" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_one = 1;
+// }} ""
+// {{ 6 1 0 "65b6d153_9a70_48c3_bd29_db8450945d82" "{998A7CCC-4374-484D-A6ED-E8A4F0EB71BA}"
+customDialog758547B601AE41B3A797F3A04C50EC39.InitCustomDialog( "65b6d153_9a70_48c3_bd29_db8450945d82" );
+customDialog758547B601AE41B3A797F3A04C50EC39.SetCustomDialogProperty( "browseWorklist.Path", l_worklistPath );
+customDialog758547B601AE41B3A797F3A04C50EC39.ShowCustomDialog();
+btnClick = customDialog758547B601AE41B3A797F3A04C50EC39.GetCustomDialogProperty( "ReturnValue" );
+l_worklistPath = customDialog758547B601AE41B3A797F3A04C50EC39.GetCustomDialogProperty( "browseWorklist.Path" );
+// }} ""
+Trace("Dialog result btnClick: ", btnClick, ", Path: ", l_worklistPath);
+// {{ 8 1 0 "7543837c61234a0f95e867d5ac940459" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (btnClick == 0)
+{
+// }} ""
+Trace("Error: Dialog closed unexpectedly or returned 0.");
+// {{ 10 1 0 "e6b30a9b08a04bb398681fcf1d4e6781" "{930D6C31-8EFB-11d4-A3BA-002035848439}"
+abort;
+// }} ""
+// {{ 11 1 0 "7543837c61234a0f95e867d5ac940459" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 12 1 0 "eddb4a1d8eed4047bfbff80a29a86c0a" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (btnClick != 1)
+{
+// }} ""
+Trace("Worklist selection cancelled by user.");
+// {{ 14 1 0 "5e62f97fad9e4327b7380a6fa3ab32ad" "{930D6C31-8EFB-11d4-A3BA-002035848439}"
+abort;
+// }} ""
+// {{ 15 1 0 "eddb4a1d8eed4047bfbff80a29a86c0a" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 16 1 0 "6b55f7298600417cae96ac8e685956ea" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_worklistPath == "")
+{
+// }} ""
+Trace("Error: Worklist path is empty.");
+// {{ 18 1 0 "1b9b5f7d893048679aa22602a55b021e" "{930D6C31-8EFB-11d4-A3BA-002035848439}"
+abort;
+// }} ""
+// {{ 19 1 0 "6b55f7298600417cae96ac8e685956ea" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 20 1 0 "f74c9ade6ca94ed695b205f374bdc5d8" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_cnt1 = 0;
+// }} ""
+// {{ 21 1 0 "bf65f24d51de488a80c5cda730a4a7cf" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_cnt2 = 0;
+// }} ""
+// {{ 22 1 0 "7b6889da8ca54c6eb9f4c3ada8186312" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_cnt3 = 0;
+// }} ""
+// {{ 23 1 0 "055b18a898b74712865696ec8b117ee6" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_cnt4 = 0;
+// }} ""
+// {{ 24 1 0 "0025f5117daf45c4a761105036cbef68" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_cnt5 = 0;
+// }} ""
+// {{ 25 1 0 "b0fbfd76bf9a4ce296366ec712af1b22" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_totalRemove = 0;
+// }} ""
+// {{ 26 1 0 "931aafe139c94ca0ba5606706b3cc376" "{B31F3534-5D80-11d4-A5EB-0050DA737D89}"
+t_file1.AddField("PlatePair", l_t_file1_PlatePair, hslInteger);
+t_file1.AddField("Position", l_t_file1_Position, hslInteger);
+t_file1.AddField("Well", l_t_file1_Well, hslString, 255);
+t_file1.AddField("Status", l_t_file1_Status, hslString, 255);
+t_file1.AddField("Volume_uL", l_t_file1_Volume_uL, hslFloat);
+t_file1.SetDelimiter(hslCSVDelimited);
+if( 0 == t_file1.Open(l_worklistPath, hslRead) )
+{
+    MECC::RaiseRuntimeErrorEx(-1523711743, MECC::IDS::stepNameFileOpen, MECC::IDS::errorStepFileOpenFailed, l_worklistPath, "HxMetEdCompCmd");
+}
+// }} ""
+// {{ 27 1 0 "8ed8b5c5d5994db29bcb682291e317c1" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+t_isFileOpen = 1;
+// }} ""
+// {{ 28 1 0 "9bd6ca67dacb485ca1ef85ea8b9e368c" "{B31F3532-5D80-11d4-A5EB-0050DA737D89}"
+{
+l_loopIdx = 0;
+while (
+   (t_file1.Eof() == 0)
+)
+{
+l_loopIdx = l_loopIdx + 1;
+// }} ""
+// {{ 29 1 0 "cbc0f8fe0a184e5099d476d75a07c4f4" "{B31F3536-5D80-11d4-A5EB-0050DA737D89}"
+if( 0 == t_file1.ReadRecord() )
+{
+    MECC::RaiseRuntimeErrorEx(-1490157312, MECC::IDS::stepNameFileRead, MECC::IDS::errorStepFailed, "", "HxMetEdCompCmd");
+}
+// }} ""
+// {{ 30 1 0 "779b0e63b917430fbcd7a5ec48e3c209" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_t_file1_PlatePair < 1)
+{
+// }} ""
+Trace("Validation Error: PlatePair out of bounds (< 1).");
+// {{ 32 1 0 "8e7a660d80bd458d9cd189b1d9814fe6" "{930D6C31-8EFB-11d4-A3BA-002035848439}"
+abort;
+// }} ""
+// {{ 33 1 0 "779b0e63b917430fbcd7a5ec48e3c209" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 34 1 0 "f9c0e5af77744794b3cdf82ec52041c7" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_t_file1_PlatePair > 5)
+{
+// }} ""
+Trace("Validation Error: PlatePair out of bounds (> 5).");
+// {{ 36 1 0 "c96aa4e5e4664994967599fe68b1ff6c" "{930D6C31-8EFB-11d4-A3BA-002035848439}"
+abort;
+// }} ""
+// {{ 37 1 0 "f9c0e5af77744794b3cdf82ec52041c7" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 38 1 0 "f19c46a8858543bcb6362ed21c2fbc23" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_t_file1_PlatePair == 1)
+{
+// }} ""
+// {{ 39 1 0 "4457a93f31424f24a33f12255b93ebe5" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_cnt1 = l_cnt1 + 1;
+// }} ""
+// {{ 40 1 0 "f19c46a8858543bcb6362ed21c2fbc23" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 41 1 0 "f28cfc78696a4d79ac0aa4fd008e25e1" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_t_file1_PlatePair == 2)
+{
+// }} ""
+// {{ 42 1 0 "2089da0e75194a7aa371cc35003c5630" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_cnt2 = l_cnt2 + 1;
+// }} ""
+// {{ 43 1 0 "f28cfc78696a4d79ac0aa4fd008e25e1" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 44 1 0 "95cf42cadcbb437a950df620b42199dd" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_t_file1_PlatePair == 3)
+{
+// }} ""
+// {{ 45 1 0 "085afb0a33874c84841895ae1a9b09e9" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_cnt3 = l_cnt3 + 1;
+// }} ""
+// {{ 46 1 0 "95cf42cadcbb437a950df620b42199dd" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 47 1 0 "50d326b50af44a2493fa7f7f8d90ba3b" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_t_file1_PlatePair == 4)
+{
+// }} ""
+// {{ 48 1 0 "d17abaa9809d458f8e26eeb0d1a49169" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_cnt4 = l_cnt4 + 1;
+// }} ""
+// {{ 49 1 0 "50d326b50af44a2493fa7f7f8d90ba3b" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 50 1 0 "8b82948407274ce58634966afe0be4a0" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_t_file1_PlatePair == 5)
+{
+// }} ""
+// {{ 51 1 0 "23f9df13e4924bcfacf9d143e59574b8" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_cnt5 = l_cnt5 + 1;
+// }} ""
+// {{ 52 1 0 "8b82948407274ce58634966afe0be4a0" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 53 1 0 "0a204893132e4dbf8e865268f2b1815a" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_t_file1_Status == "Remove")
+{
+// }} ""
+// {{ 54 1 0 "ec66eae542f4421ea1a76f93c8dde207" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_totalRemove = l_totalRemove + 1;
+// }} ""
+// {{ 55 1 0 "0a204893132e4dbf8e865268f2b1815a" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 56 1 0 "9bd6ca67dacb485ca1ef85ea8b9e368c" "{B31F3532-5D80-11d4-A5EB-0050DA737D89}"
+}
+}
+// }} ""
+// {{ 57 1 0 "7efd26407dc9461b8f0fcee12f04b934" "{B31F3538-5D80-11d4-A5EB-0050DA737D89}"
+if( 0 != t_file1.Close() )
+{
+    MECC::RaiseRuntimeErrorEx(-1456602880, MECC::IDS::stepNameFileClose, MECC::IDS::errorStepFailed, "", "HxMetEdCompCmd");
+}
+t_file1.RemoveFields();
+// }} ""
+// {{ 58 1 0 "dc489689a6094b37a3c29874eb3fcafd" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+t_isFileOpen = 0;
+// }} ""
+// {{ 59 1 0 "6d6634f1f0334533bd1c2189930cf661" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_cnt1 != 0)
+{
+// }} ""
+// {{ 60 1 0 "d69dad36c4ea41bd8254fa6ef21e8984" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_cnt1 != 96)
+{
+// }} ""
+Trace("Validation Error: PlatePair 1 row count is not 96.");
+// {{ 62 1 0 "8c0e58fdf60d4b2281f8482beaea3d1e" "{930D6C31-8EFB-11d4-A3BA-002035848439}"
+abort;
+// }} ""
+// {{ 63 1 0 "d69dad36c4ea41bd8254fa6ef21e8984" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 64 1 0 "6d6634f1f0334533bd1c2189930cf661" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 65 1 0 "3f92d5bf92e941b287df9c71c2410e05" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_cnt2 != 0)
+{
+// }} ""
+// {{ 66 1 0 "9d9d02f187714f88a5eeafb0a17f7cd1" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_cnt2 != 96)
+{
+// }} ""
+Trace("Validation Error: PlatePair 2 row count is not 96.");
+// {{ 68 1 0 "9ecbe9272ad8440999e86f489b7290df" "{930D6C31-8EFB-11d4-A3BA-002035848439}"
+abort;
+// }} ""
+// {{ 69 1 0 "9d9d02f187714f88a5eeafb0a17f7cd1" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 70 1 0 "3f92d5bf92e941b287df9c71c2410e05" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 71 1 0 "6910b1441b9a426991f8ebcdfb079ee9" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_cnt3 != 0)
+{
+// }} ""
+// {{ 72 1 0 "156a4a742c334fe2819a2abac5fa52d4" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_cnt3 != 96)
+{
+// }} ""
+Trace("Validation Error: PlatePair 3 row count is not 96.");
+// {{ 74 1 0 "192aeefe23fb4205a7001980a363b747" "{930D6C31-8EFB-11d4-A3BA-002035848439}"
+abort;
+// }} ""
+// {{ 75 1 0 "156a4a742c334fe2819a2abac5fa52d4" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 76 1 0 "6910b1441b9a426991f8ebcdfb079ee9" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 77 1 0 "905a14de960a41658a04cf6395be39f8" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_cnt4 != 0)
+{
+// }} ""
+// {{ 78 1 0 "850fb3268bd34f0291a156c5153cb583" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_cnt4 != 96)
+{
+// }} ""
+Trace("Validation Error: PlatePair 4 row count is not 96.");
+// {{ 80 1 0 "f7b3afe933b24444bea56ae4c055cb9c" "{930D6C31-8EFB-11d4-A3BA-002035848439}"
+abort;
+// }} ""
+// {{ 81 1 0 "850fb3268bd34f0291a156c5153cb583" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 82 1 0 "905a14de960a41658a04cf6395be39f8" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 83 1 0 "eba5ee2ab17d4e6eab28e887603b0fd0" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_cnt5 != 0)
+{
+// }} ""
+// {{ 84 1 0 "6fb0f8e60cf6454f8909110b02acabca" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_cnt5 != 96)
+{
+// }} ""
+Trace("Validation Error: PlatePair 5 row count is not 96.");
+// {{ 86 1 0 "caef64d4181541ac8499853a1880d2b4" "{930D6C31-8EFB-11d4-A3BA-002035848439}"
+abort;
+// }} ""
+// {{ 87 1 0 "6fb0f8e60cf6454f8909110b02acabca" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 88 1 0 "eba5ee2ab17d4e6eab28e887603b0fd0" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 89 1 0 "e3ad1f5025db429ca12b339949d86e72" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_totalPresentPairs = l_cnt1 + l_cnt2;
+// }} ""
+// {{ 90 1 0 "a26cb7a5598446d5ab4cd5cbae791307" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_totalPresentPairs = l_totalPresentPairs + l_cnt3;
+// }} ""
+// {{ 91 1 0 "00e8f31ffae84fc1857d809246c6d5b4" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_totalPresentPairs = l_totalPresentPairs + l_cnt4;
+// }} ""
+// {{ 92 1 0 "3d93758f6e2f4a1cb526bdcb2fc01dc6" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_totalPresentPairs = l_totalPresentPairs + l_cnt5;
+// }} ""
+// {{ 93 1 0 "e6015b3a97504f8c8b302f5a8f1f05c2" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_totalPresentPairs == 0)
+{
+// }} ""
+Trace("Validation Error: All plate pair counts are zero. No data to process.");
+// {{ 95 1 0 "77578fd381b64a72a3678cfef0845e88" "{930D6C31-8EFB-11d4-A3BA-002035848439}"
+abort;
+// }} ""
+// {{ 96 1 0 "e6015b3a97504f8c8b302f5a8f1f05c2" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+Trace("Pairs pre-validation complete. Counts: Pair1=", l_cnt1, ", Pair2=", l_cnt2, ", Pair3=", l_cnt3, ", Pair4=", l_cnt4, ", Pair5=", l_cnt5);
+// {{ 98 1 0 "0992b40d8f45480dac66d8215bb9578f" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_totalRemove > 96)
+{
+// }} ""
+Trace("Too many Remove wells (", l_totalRemove, ") for recycle rack Tip300F_15 (max 96). Aborting.");
+// {{ 100 1 0 "57a95df8d4ed45feaadbbf7a4a70e6fe" "{930D6C31-8EFB-11d4-A3BA-002035848439}"
+abort;
+// }} ""
+// {{ 101 1 0 "0992b40d8f45480dac66d8215bb9578f" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+Trace("Remove tips to recycle: ", l_totalRemove);
+// {{{ 103 1 0 "0b422c44ae394e47b69613e83c34f22b" "{7C4EF7A7-39BE-406a-897F-71F3A35B4093}"
+Build96Sequence(l_seqRecycle, "Tip300F_15", 1);
+// }} ""
+// {{{ 104 1 0 "004eb98bf8444f129bc93297a7203343" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqResetSequenceIndexes(l_seqRecycle);
+// }} ""
+// {{ 105 1 0 "0ef45e03fde445d097955e82646e5998" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_recycleUsed = 0;
+// }} ""
+// {{ 106 1 0 "60534b932df843a6aa3e1c7f6159a468" "{B31F3532-5D80-11d4-A5EB-0050DA737D89}"
+{
+for(l_pair = 0; l_pair < 5;)
+{
+l_pair = l_pair + 1;
+// }} ""
+// {{ 107 1 0 "6e987a729cbf4a3b8c17b9b43f8d33c2" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_currPairCount = 0;
+// }} ""
+// {{ 108 1 0 "4ebd22d5f0784d08bbb4fcd464d0c11f" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_pair == 1)
+{
+// }} ""
+// {{ 109 1 0 "6cef49ddf3264e15938c4ac34c8d0b5b" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_currPairCount = l_cnt1;
+// }} ""
+// {{ 110 1 0 "4ebd22d5f0784d08bbb4fcd464d0c11f" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 111 1 0 "8445789d0d2f4fc7bd2e1a41605d9570" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_pair == 2)
+{
+// }} ""
+// {{ 112 1 0 "b9871a62e1f84ae3a7da2ff05c6ac4b8" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_currPairCount = l_cnt2;
+// }} ""
+// {{ 113 1 0 "8445789d0d2f4fc7bd2e1a41605d9570" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 114 1 0 "4e9cb5b170b6415da8e827ada8cd6a1b" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_pair == 3)
+{
+// }} ""
+// {{ 115 1 0 "17e14cf37b6042839c0cd6d0e8e125c3" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_currPairCount = l_cnt3;
+// }} ""
+// {{ 116 1 0 "4e9cb5b170b6415da8e827ada8cd6a1b" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 117 1 0 "8857af2031d14056b7784116a5af0916" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_pair == 4)
+{
+// }} ""
+// {{ 118 1 0 "a9bf13e8251f42c8ba115805569a0458" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_currPairCount = l_cnt4;
+// }} ""
+// {{ 119 1 0 "8857af2031d14056b7784116a5af0916" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 120 1 0 "69004146ab7e4786bee0a91513a4821c" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_pair == 5)
+{
+// }} ""
+// {{ 121 1 0 "f18d50d36a7f4318a43f921d20f3a6ad" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_currPairCount = l_cnt5;
+// }} ""
+// {{ 122 1 0 "69004146ab7e4786bee0a91513a4821c" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 123 1 0 "f3878a2418554789ae27cd9ee3419cd6" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_currPairCount == 0)
+{
+// }} ""
+Trace("Pair ", l_pair, " skipped (no worklist entries).");
+// {{ 125 1 0 "f3878a2418554789ae27cd9ee3419cd6" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+else
+{
+// }} ""
+// {{ 126 1 0 "b344085c45d84d0195c88eacdf2020a1" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_srcPlateNum = l_pair;
+// }} ""
+// {{ 127 1 0 "acc89ed80a844710a499f8e51844794b" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_dstPlateNum = l_pair + 5;
+// }} ""
+// {{ 128 1 0 "2ec2b1d4d6c3439b838c6b43bee44221" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_tipRackNum = l_pair + 15;
+// }} ""
+// {{{ 129 1 0 "7f8c224643144d5d9d4e272fe1c70b12" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+l_srcPlateId = StrConcat4("Plate_", l_srcPlateNum, "", "");
+// }} ""
+// {{{ 130 1 0 "c25bad652f984ca0bbb695668871ba5e" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+l_dstPlateId = StrConcat4("Plate_", l_dstPlateNum, "", "");
+// }} ""
+// {{{ 131 1 0 "7756688fd5d8426aa37b29100849a07f" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+l_tipRackId = StrConcat4("Tip300F_", l_tipRackNum, "", "");
+// }} ""
+// {{{ 132 1 0 "4dead3397fa842d29bd57909d95e7803" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqRemoveAll(l_seqRemTip);
+// }} ""
+// {{{ 133 1 0 "f85416b2fadc42dd9991335005846665" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqRemoveAll(l_seqUseTip);
+// }} ""
+// {{{ 134 1 0 "d387610ebe86421daa8fb71eb7f6394f" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqRemoveAll(l_seqUseSrc);
+// }} ""
+// {{{ 135 1 0 "19d32b61d25949dbb29cfd64f524e1bc" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqRemoveAll(l_seqUseDst);
+// }} ""
+// {{{ 136 1 0 "a405b5e83d2f4d4b8e45690928a72c6d" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqRemoveAll(l_seqTipMask);
+// }} ""
+// {{ 137 1 0 "2b0e981b97254b6f85876cc32ad90172" "{4900C1F7-0FB7-4033-8253-760BDB9354DC}"
+l_useVols.SetSize(0);
+// }} ""
+// {{ 138 1 0 "bd73de66f680482182b15e02ee1af49b" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_head96Pattern = "";
+// }} ""
+// {{ 139 1 0 "ed7c261fd6c84786bd0a587bf850897d" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_keepCount = 0;
+// }} ""
+// {{ 140 1 0 "4acce89527d345b490c38e187146e75b" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_useCount = 0;
+// }} ""
+// {{ 141 1 0 "49ec5c53dbb14b05b71b9619972b6fe4" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_remCount = 0;
+// }} ""
+// {{{ 142 1 0 "0594eaf8500d4975aa696613ffac5e6e" "{7C4EF7A7-39BE-406a-897F-71F3A35B4093}"
+Build96Sequence(l_seqTipMask, l_tipRackId, 1);
+// }} ""
+// {{ 143 1 0 "03ec3cfcb6264966b3bf0ec17e3ecfd8" "{B31F3534-5D80-11d4-A5EB-0050DA737D89}"
+t_file1.AddField("PlatePair", l_t_file1_PlatePair, hslInteger);
+t_file1.AddField("Position", l_t_file1_Position, hslInteger);
+t_file1.AddField("Well", l_t_file1_Well, hslString, 255);
+t_file1.AddField("Status", l_t_file1_Status, hslString, 255);
+t_file1.AddField("Volume_uL", l_t_file1_Volume_uL, hslFloat);
+t_file1.SetDelimiter(hslCSVDelimited);
+if( 0 == t_file1.Open(l_worklistPath, hslRead) )
+{
+    MECC::RaiseRuntimeErrorEx(-1523711743, MECC::IDS::stepNameFileOpen, MECC::IDS::errorStepFileOpenFailed, l_worklistPath, "HxMetEdCompCmd");
+}
+// }} ""
+// {{ 144 1 0 "d35d9de282fe4e2bbd6d557c76543d04" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+t_isFileOpen = 1;
+// }} ""
+// {{ 145 1 0 "bdfa04ace0ba437eb9d43ac2ab893d31" "{B31F3532-5D80-11d4-A5EB-0050DA737D89}"
+{
+l_loopIdx = 0;
+while (
+   (t_file1.Eof() == 0)
+)
+{
+l_loopIdx = l_loopIdx + 1;
+// }} ""
+// {{ 146 1 0 "fbed8771b0274a8b8d7448cf35e5c1a3" "{B31F3536-5D80-11d4-A5EB-0050DA737D89}"
+if( 0 == t_file1.ReadRecord() )
+{
+    MECC::RaiseRuntimeErrorEx(-1490157312, MECC::IDS::stepNameFileRead, MECC::IDS::errorStepFailed, "", "HxMetEdCompCmd");
+}
+// }} ""
+// {{ 147 1 0 "024e8b41be1b4689b33a8e7192361b63" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_t_file1_PlatePair == l_pair)
+{
+// }} ""
+// {{{ 148 1 0 "ccc6762616fc4f14bcded9d7e4be1707" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+l_posStr = StrIStr(l_t_file1_Position);
+// }} ""
+// {{ 149 1 0 "977163e653bf4f93a5991a49b22155ce" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_t_file1_Status == "Keep")
+{
+// }} ""
+// {{{ 150 1 0 "62e1d9fabc6d4c3cbfc843cfca9ca2c7" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+l_head96Pattern = StrConcat4(l_head96Pattern, "1", "", "");
+// }} ""
+// {{ 151 1 0 "b1a041f2583e44218bc31a1766661023" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_keepCount = l_keepCount + 1;
+// }} ""
+// {{ 152 1 0 "977163e653bf4f93a5991a49b22155ce" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+else
+{
+// }} ""
+// {{{ 153 1 0 "30f3feee3b6849759a4cc285e0182cf5" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+l_head96Pattern = StrConcat4(l_head96Pattern, "0", "", "");
+// }} ""
+// {{ 154 1 0 "c9e3f8d78a7a4679be548927f7702bb7" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_t_file1_Status == "Remove")
+{
+// }} ""
+// {{{ 155 1 0 "147694a4542d43fa9b6daa8f468e314d" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqAdd(l_seqRemTip, l_tipRackId, l_posStr);
+// }} ""
+// {{ 156 1 0 "609daee29e88456d9ce49d040630d019" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_remCount = l_remCount + 1;
+// }} ""
+// {{ 157 1 0 "c9e3f8d78a7a4679be548927f7702bb7" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 158 1 0 "67c4586f06234e54b1ddfbf3aa196f06" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_t_file1_Status == "Use")
+{
+// }} ""
+// {{{ 159 1 0 "197616c330214166b9ec15a291eaf0df" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqAdd(l_seqUseTip, l_tipRackId, l_posStr);
+// }} ""
+// {{{ 160 1 0 "c9f4c49f427141cea93118cf1034f4d1" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqAdd(l_seqUseSrc, l_srcPlateId, l_t_file1_Well);
+// }} ""
+// {{{ 161 1 0 "89f412ee748f440085c3b50516c9928d" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqAdd(l_seqUseDst, l_dstPlateId, l_t_file1_Well);
+// }} ""
+// {{ 162 1 0 "20374661a7cb4c8fa94fbc40a817e897" "{F17B7626-27CB-47f1-8477-8C4158339A6D}"
+l_useVols.AddAsLast(l_t_file1_Volume_uL);
+// }} ""
+// {{ 163 1 0 "7e4c4cd1e7d24538acba03fd62ae286d" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_useCount = l_useCount + 1;
+// }} ""
+// {{ 164 1 0 "67c4586f06234e54b1ddfbf3aa196f06" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 165 1 0 "977163e653bf4f93a5991a49b22155ce" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 166 1 0 "024e8b41be1b4689b33a8e7192361b63" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 167 1 0 "bdfa04ace0ba437eb9d43ac2ab893d31" "{B31F3532-5D80-11d4-A5EB-0050DA737D89}"
+}
+}
+// }} ""
+// {{ 168 1 0 "747d838b2573418680fc00c06a6b32f9" "{B31F3538-5D80-11d4-A5EB-0050DA737D89}"
+if( 0 != t_file1.Close() )
+{
+    MECC::RaiseRuntimeErrorEx(-1456602880, MECC::IDS::stepNameFileClose, MECC::IDS::errorStepFailed, "", "HxMetEdCompCmd");
+}
+t_file1.RemoveFields();
+// }} ""
+// {{ 169 1 0 "b11e64889f1e454da389f4c5a24a77b1" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+t_isFileOpen = 0;
+// }} ""
+// {{{ 170 1 0 "863e55014df24463b182d6d465c395fe" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+l_patLen = StrGetLength(l_head96Pattern);
+// }} ""
+// {{ 171 1 0 "875ba3be1d1b4c11ab876a71179c48cf" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_patLen != 96)
+{
+// }} ""
+Trace("Error: Pattern length is not 96 for pair ", l_pair);
+// {{ 173 1 0 "435e373bd1f1405383c4fbd9bbe15833" "{930D6C31-8EFB-11d4-A3BA-002035848439}"
+abort;
+// }} ""
+// {{ 174 1 0 "875ba3be1d1b4c11ab876a71179c48cf" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+Trace("Pair ", l_pair, " pattern: ", l_head96Pattern, ", Keep=", l_keepCount, ", Use=", l_useCount, ", Rem=", l_remCount);
+// {{{ 176 1 0 "78946ff7181b44c08fd2c99407f9c1c3" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqResetSequenceIndexes(l_seqRemTip);
+// }} ""
+// {{{ 177 1 0 "d43fc3fb28a34999bc85364fe63327a5" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqResetSequenceIndexes(l_seqUseTip);
+// }} ""
+// {{{ 178 1 0 "8bc0d3eed3124bd0b05d29efea1f5806" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqResetSequenceIndexes(l_seqUseSrc);
+// }} ""
+// {{{ 179 1 0 "908e278593154c04b6a37616adafa0c4" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqResetSequenceIndexes(l_seqUseDst);
+// }} ""
+// {{{ 180 1 0 "329fe960a76e42e69898b5faf1585186" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqResetSequenceIndexes(l_seqTipMask);
+// }} ""
+// {{ 181 1 0 "80572f66e9b8402a9dfe26c0dbfd1cec" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_remCount > 0)
+{
+// }} ""
+// {{ 182 1 0 "fcaab4ae54394fda87521e2be20cd8bc" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_done = 0;
+// }} ""
+// {{ 183 1 0 "557b596e23804ac88144b99004fec137" "{B31F3532-5D80-11d4-A5EB-0050DA737D89}"
+{
+l_loopIdx = 0;
+while (l_done < l_remCount)
+{
+l_loopIdx = l_loopIdx + 1;
+// }} ""
+// {{ 184 1 0 "5904de362438419c8f75bb427b91a15c" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_remRemaining = l_remCount - l_done;
+// }} ""
+// {{ 185 1 0 "ccbca833b9af4578bb31b58e927ac6a8" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_remRemaining > 8)
+{
+// }} ""
+// {{ 186 1 0 "4b24928e0ce24752b86940ed5aec057f" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_n = 8;
+// }} ""
+// {{ 187 1 0 "ccbca833b9af4578bb31b58e927ac6a8" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+else
+{
+// }} ""
+// {{ 188 1 0 "21906aa759584f2f84d4ac3f65ef4cdc" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_n = l_remRemaining;
+// }} ""
+// {{ 189 1 0 "ccbca833b9af4578bb31b58e927ac6a8" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 190 1 0 "d0265d85dcb84d92ae85a487da549558" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_n == 8)
+{
+// }} ""
+// {{ 191 1 0 "a3a01e091e27418e8d0ff7e9aa337f20" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_chPat = "11111111";
+// }} ""
+// {{ 192 1 0 "d0265d85dcb84d92ae85a487da549558" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 193 1 0 "f96be6e72227443d9a7c0eda3ce757a9" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_n == 7)
+{
+// }} ""
+// {{ 194 1 0 "710ba8ff29a342de9ba03544c5590d8c" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_chPat = "11111110";
+// }} ""
+// {{ 195 1 0 "f96be6e72227443d9a7c0eda3ce757a9" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 196 1 0 "0d2a004cb0284361976cd737b365b6f9" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_n == 6)
+{
+// }} ""
+// {{ 197 1 0 "2f7791d40aeb44c491e753a931e43bab" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_chPat = "11111100";
+// }} ""
+// {{ 198 1 0 "0d2a004cb0284361976cd737b365b6f9" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 199 1 0 "06811381baf7442eb766da652c190986" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_n == 5)
+{
+// }} ""
+// {{ 200 1 0 "c314a3839cc146f195780088eabb247a" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_chPat = "11111000";
+// }} ""
+// {{ 201 1 0 "06811381baf7442eb766da652c190986" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 202 1 0 "a3e09097c6c641b2a34fa299b7dea0fe" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_n == 4)
+{
+// }} ""
+// {{ 203 1 0 "3b31daa893e24b69ae07b7fd9f283aec" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_chPat = "11110000";
+// }} ""
+// {{ 204 1 0 "a3e09097c6c641b2a34fa299b7dea0fe" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 205 1 0 "8bdf0e649f7943f6b73b7c98e0e6f094" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_n == 3)
+{
+// }} ""
+// {{ 206 1 0 "3adc4e6352fb4406b6d0462e356b4698" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_chPat = "11100000";
+// }} ""
+// {{ 207 1 0 "8bdf0e649f7943f6b73b7c98e0e6f094" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 208 1 0 "812fcf19171346e8929ede174afc665b" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_n == 2)
+{
+// }} ""
+// {{ 209 1 0 "5824b83a3e4249ab8e97defab68cd6a1" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_chPat = "11000000";
+// }} ""
+// {{ 210 1 0 "812fcf19171346e8929ede174afc665b" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 211 1 0 "6dcbca67023e4aaca906c07c58003034" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_n == 1)
+{
+// }} ""
+// {{ 212 1 0 "9d76a461e8064e57988185e1ff5ef51b" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_chPat = "10000000";
+// }} ""
+// {{ 213 1 0 "6dcbca67023e4aaca906c07c58003034" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 214 1 0 "3f00eb85cf5f46e28194780daa22b32e" "ML_STAR:{541143FA-7FA2-11D3-AD85-0004ACB1DCB2}"
+{
+	variable arrRetValues[];
+	arrRetValues = ML_STAR._541143FA_7FA2_11D3_AD85_0004ACB1DCB2("3f00eb85cf5f46e28194780daa22b32e"); // TipPickUp
+}
+// }} ""
+// {{ 215 1 0 "5392360ed74e4c3089723947af1d65b1" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_recycleNext = l_recycleUsed + 1;
+// }} ""
+// {{ 216 1 0 "b877b52b1ff845499b4524a0d2d54a80" "{B31F353A-5D80-11d4-A5EB-0050DA737D89}"
+l_seqRecycle.SetCurrentPosition(l_recycleNext);
+// }} ""
+// {{ 217 1 0 "49713382a7bf404aa1a14f59d6e4ed9c" "ML_STAR:{541143FC-7FA2-11D3-AD85-0004ACB1DCB2}"
+{
+	variable arrRetValues[];
+	arrRetValues = ML_STAR._541143FC_7FA2_11D3_AD85_0004ACB1DCB2("49713382a7bf404aa1a14f59d6e4ed9c"); // TipEject
+}
+// }} ""
+// {{ 218 1 0 "80a2ffadea504cafb6254ad045d54ce1" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_recycleUsed = l_recycleUsed + l_n;
+// }} ""
+// {{ 219 1 0 "69bfc35d7a854c909fbc3c74fd823348" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_done = l_done + l_n;
+// }} ""
+// {{ 220 1 0 "557b596e23804ac88144b99004fec137" "{B31F3532-5D80-11d4-A5EB-0050DA737D89}"
+}
+}
+// }} ""
+Trace("Pair ", l_pair, ": ", l_remCount, " tips placed into Tip300F_15, recycle positions used so far: ", l_recycleUsed);
+// {{ 222 1 0 "80572f66e9b8402a9dfe26c0dbfd1cec" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 223 1 0 "dba3ba54826f4b609d89a69b2cf9dfd4" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_useCount > 0)
+{
+// }} ""
+// {{ 224 1 0 "4f34374c081e4fefb3a4ee2849ba4387" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_done = 0;
+// }} ""
+// {{ 225 1 0 "de5e5cd8f1044da8b94296d0d246314e" "{B31F3532-5D80-11d4-A5EB-0050DA737D89}"
+{
+l_loopIdx = 0;
+while (l_done < l_useCount)
+{
+l_loopIdx = l_loopIdx + 1;
+// }} ""
+// {{ 226 1 0 "34204d1e8b0a420caa7cb2f66e11d351" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_remRemaining = l_useCount - l_done;
+// }} ""
+// {{ 227 1 0 "36d4386a28004ee3a94fd73b434a9e81" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_remRemaining > 8)
+{
+// }} ""
+// {{ 228 1 0 "654ec2467cdb4695a5887ae394f92a0e" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_n = 8;
+// }} ""
+// {{ 229 1 0 "36d4386a28004ee3a94fd73b434a9e81" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+else
+{
+// }} ""
+// {{ 230 1 0 "30590e01f8ab4144b2f6dd76ba412cb9" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_n = l_remRemaining;
+// }} ""
+// {{ 231 1 0 "36d4386a28004ee3a94fd73b434a9e81" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 232 1 0 "aab603b268fc436bbb00e229c213b5c4" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_n == 8)
+{
+// }} ""
+// {{ 233 1 0 "5a55258d467b44409af187dc8a5c397c" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_chPat = "11111111";
+// }} ""
+// {{ 234 1 0 "aab603b268fc436bbb00e229c213b5c4" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 235 1 0 "9cfbc88d79bf488783d175ab69d54a10" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_n == 7)
+{
+// }} ""
+// {{ 236 1 0 "e809685be3c544f9a44cb03f8eedfac3" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_chPat = "11111110";
+// }} ""
+// {{ 237 1 0 "9cfbc88d79bf488783d175ab69d54a10" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 238 1 0 "a9b4f3a3cc2240178587ac5f50e15fd5" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_n == 6)
+{
+// }} ""
+// {{ 239 1 0 "56caacb1354049659706cb9fbedfbe46" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_chPat = "11111100";
+// }} ""
+// {{ 240 1 0 "a9b4f3a3cc2240178587ac5f50e15fd5" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 241 1 0 "6bdfd97eb57940d9b1308dac9ee48891" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_n == 5)
+{
+// }} ""
+// {{ 242 1 0 "dfc4d110b936471397af5848a4c5bd4f" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_chPat = "11111000";
+// }} ""
+// {{ 243 1 0 "6bdfd97eb57940d9b1308dac9ee48891" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 244 1 0 "def093e00d4e4acfb5a3ca0218ef0c05" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_n == 4)
+{
+// }} ""
+// {{ 245 1 0 "278ca190626448a883b4b2b1d26ccfa6" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_chPat = "11110000";
+// }} ""
+// {{ 246 1 0 "def093e00d4e4acfb5a3ca0218ef0c05" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 247 1 0 "100d7b348a84492fbb9475319eeca3a1" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_n == 3)
+{
+// }} ""
+// {{ 248 1 0 "0de09ed833234a8da2ab44aa97380369" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_chPat = "11100000";
+// }} ""
+// {{ 249 1 0 "100d7b348a84492fbb9475319eeca3a1" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 250 1 0 "e43dc69750ce458e8e61892c3bd64857" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_n == 2)
+{
+// }} ""
+// {{ 251 1 0 "ca77df4dfab54c29aeb791099c01b98a" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_chPat = "11000000";
+// }} ""
+// {{ 252 1 0 "e43dc69750ce458e8e61892c3bd64857" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 253 1 0 "b6b552a907bb498491054b7fa0093ab9" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_n == 1)
+{
+// }} ""
+// {{ 254 1 0 "70df5b04c56f454984348d42c26cb758" "{B31F3543-5D80-11d4-A5EB-0050DA737D89}"
+l_chPat = "10000000";
+// }} ""
+// {{ 255 1 0 "b6b552a907bb498491054b7fa0093ab9" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 256 1 0 "e39bdb943f764de1a2165c6bfe21f29b" "{4900C1F7-0FB7-4033-8253-760BDB9354DC}"
+l_cycleVols.SetSize(8);
+// }} ""
+// {{ 257 1 0 "30de7a99aeac40ad8af35843674be658" "{B31F3532-5D80-11d4-A5EB-0050DA737D89}"
+{
+for(l_chIdx = 0; l_chIdx < 8;)
+{
+l_chIdx = l_chIdx + 1;
+// }} ""
+// {{ 258 1 0 "3638639e4e6e41168ce7f3e11cf712b1" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_chIdx <= l_n)
+{
+// }} ""
+// {{ 259 1 0 "0d1b14982631491e994961aee58ea453" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_posInUseVols = l_done + l_chIdx;
+// }} ""
+// {{ 260 1 0 "38ea460533634beb82969ca01075020d" "{67A8F1C9-6546-41e9-AD2F-3C54F7818853}"
+l_volVal=l_useVols.GetAt(l_posInUseVols-1);
+// }} ""
+// {{ 261 1 0 "4522182933c04e45bebca238d2b08253" "{F17B7626-27CB-47f1-8477-8C4158339A6D}"
+l_cycleVols.SetAt(l_chIdx-1, l_volVal);
+// }} ""
+// {{ 262 1 0 "3638639e4e6e41168ce7f3e11cf712b1" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+else
+{
+// }} ""
+// {{ 263 1 0 "68e2c161dc46428a89e58705abbf48d3" "{F17B7626-27CB-47f1-8477-8C4158339A6D}"
+l_cycleVols.SetAt(l_chIdx-1, 0);
+// }} ""
+// {{ 264 1 0 "3638639e4e6e41168ce7f3e11cf712b1" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 265 1 0 "30de7a99aeac40ad8af35843674be658" "{B31F3532-5D80-11d4-A5EB-0050DA737D89}"
+}
+}
+// }} ""
+// {{ 266 1 0 "61c9688fb8024df2a956e5e98f348d9b" "ML_STAR:{541143FA-7FA2-11D3-AD85-0004ACB1DCB2}"
+{
+	variable arrRetValues[];
+	arrRetValues = ML_STAR._541143FA_7FA2_11D3_AD85_0004ACB1DCB2("61c9688fb8024df2a956e5e98f348d9b"); // TipPickUp
+}
+// }} ""
+// {{ 267 1 0 "75beb33ed6774842a53b2272fbbb04b4" "ML_STAR:{541143F5-7FA2-11D3-AD85-0004ACB1DCB2}"
+{
+	variable arrRetValues[];
+	arrRetValues = ML_STAR._541143F5_7FA2_11D3_AD85_0004ACB1DCB2("75beb33ed6774842a53b2272fbbb04b4"); // Aspirate
+}
+// }} ""
+// {{ 268 1 0 "771376603d1a44e8a2c5b9179459eed6" "ML_STAR:{541143F8-7FA2-11D3-AD85-0004ACB1DCB2}"
+{
+	variable arrRetValues[];
+	arrRetValues = ML_STAR._541143F8_7FA2_11D3_AD85_0004ACB1DCB2("771376603d1a44e8a2c5b9179459eed6"); // Dispense
+}
+// }} ""
+// {{ 269 1 0 "cde7435589764af1b6fa3d8423ccc3f5" "ML_STAR:{541143FC-7FA2-11D3-AD85-0004ACB1DCB2}"
+{
+	variable arrRetValues[];
+	arrRetValues = ML_STAR._541143FC_7FA2_11D3_AD85_0004ACB1DCB2("cde7435589764af1b6fa3d8423ccc3f5"); // TipEject
+}
+// }} ""
+// {{ 270 1 0 "7c799484f2794232aa7eac904752c815" "{B31F3544-5D80-11d4-A5EB-0050DA737D89}"
+l_done = l_done + l_n;
+// }} ""
+// {{ 271 1 0 "de5e5cd8f1044da8b94296d0d246314e" "{B31F3532-5D80-11d4-A5EB-0050DA737D89}"
+}
+}
+// }} ""
+// {{ 272 1 0 "dba3ba54826f4b609d89a69b2cf9dfd4" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{{ 273 1 0 "80072e4e39e14b728e513cf16b07c25c" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqResetSequenceIndexes(l_seqTipMask);
+// }} ""
+// {{ 274 1 0 "be5d706e9c804dd18ca07bb897acb00c" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+if (l_keepCount > 0)
+{
+// }} ""
+// {{{ 275 1 0 "bbd1b4432e6a4559badb74b7fc11dd5c" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqRemoveAll(l_seqSrc96);
+// }} ""
+// {{{ 276 1 0 "662f8d431c3b4d2f8aa35d9ea42abde5" "{C1F3C015-47B3-4514-9407-AC2E65043419}"
+SeqRemoveAll(l_seqDst96);
+// }} ""
+// {{{ 277 1 0 "ed17d842a87048ccafa49eaad2900bab" "{7C4EF7A7-39BE-406a-897F-71F3A35B4093}"
+Build96Sequence(l_seqSrc96, l_srcPlateId, 0);
+// }} ""
+// {{{ 278 1 0 "d52288e98bd544f2be5e64fe756f03f9" "{7C4EF7A7-39BE-406a-897F-71F3A35B4093}"
+Build96Sequence(l_seqDst96, l_dstPlateId, 0);
+// }} ""
+// {{ 279 1 0 "9df5890016674d689c365d514a101c31" "ML_STAR:{BD0D210B-0816-4C86-A903-D6B2DF73F78B}"
+{
+	variable arrRetValues[];
+	arrRetValues = ML_STAR._BD0D210B_0816_4C86_A903_D6B2DF73F78B("9df5890016674d689c365d514a101c31"); // Head96TipPickUp
+}
+// }} ""
+// {{ 280 1 0 "34fc1fec67e94013900b2fd8b8e9326b" "ML_STAR:{827392A0-B7E8-4472-9ED3-B45B71B5D27A}"
+{
+	variable arrRetValues[];
+	arrRetValues = ML_STAR._827392A0_B7E8_4472_9ED3_B45B71B5D27A("34fc1fec67e94013900b2fd8b8e9326b"); // Head96Aspirate
+}
+// }} ""
+// {{ 281 1 0 "ce410315d9c1494ea83e563cc290f2f4" "ML_STAR:{A48573A5-62ED-4951-9EF9-03207EFE34FB}"
+{
+	variable arrRetValues[];
+	arrRetValues = ML_STAR._A48573A5_62ED_4951_9EF9_03207EFE34FB("ce410315d9c1494ea83e563cc290f2f4"); // Head96Dispense
+}
+// }} ""
+// {{ 282 1 0 "399e69e3eaaa43af8670c4a86c19cb8b" "ML_STAR:{2880E77A-3D6D-40FE-AF57-1BD1FE13960C}"
+{
+	variable arrRetValues[];
+	arrRetValues = ML_STAR._2880E77A_3D6D_40FE_AF57_1BD1FE13960C("399e69e3eaaa43af8670c4a86c19cb8b"); // Head96TipEject
+}
+// }} ""
+// {{ 283 1 0 "be5d706e9c804dd18ca07bb897acb00c" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+Trace("Pair ", l_pair, " complete.");
+// {{ 285 1 0 "f3878a2418554789ae27cd9ee3419cd6" "{B31F3531-5D80-11d4-A5EB-0050DA737D89}"
+}
+// }} ""
+// {{ 286 1 0 "60534b932df843a6aa3e1c7f6159a468" "{B31F3532-5D80-11d4-A5EB-0050DA737D89}"
+}
+}
+// }} ""
+Trace("All pairs complete.");
+// {{ 2 "AutoExitBlock" ""
+// }} ""
+// {{{ 5 "main" "End"
+} }
+// }} ""
+// $$author=VerisFlow$$valid=0$$time=2026-12-13 14:00$$checksum=4f269385$$length=088$$
